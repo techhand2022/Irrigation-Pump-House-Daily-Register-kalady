@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Irrigation Pump House Daily Register</title>
+<meta name="claude:search" content="Daily register for 46 irrigation pump houses. Dashboard of running pumps and complaints, plus tabs for equipment, pumping time, AMC contractors, motor lifting and lowering, and complaints with WhatsApp sharing and Excel export. Looks like a water-utility control room dashboard with switchable colour themes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef6fa;--card:#fff;--ink:#0d2b3a;--mut:#5b7685;--pri:#0a7ea4;--pri2:#16b6c9;--ok:#1a9a5a;--bad:#d64545;--warn:#e29a1b;--line:#d3e3ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=night]{--bg:#0b1a24;--card:#12293a;--ink:#e6f3f8;--mut:#8fb0c0;--pri:#2cc4e0;--pri2:#5be0c0;--line:#21425a;--ok:#3fd68b;--bad:#ff7070;--warn:#ffc04d;color-scheme:dark}
+:root[data-theme=paddy]{--bg:#f0f6e8;--card:#fff;--ink:#1f3317;--mut:#667a5a;--pri:#3f8a1f;--pri2:#9ac12b;--line:#d6e4c6}
+:root[data-theme=sunset]{--bg:#fff3ea;--card:#fff;--ink:#3a1f14;--mut:#85604f;--pri:#d9541e;--pri2:#f2a31b;--line:#f0d6c6}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0b1a24;--card:#12293a;--ink:#e6f3f8;--mut:#8fb0c0;--pri:#2cc4e0;--pri2:#5be0c0;--line:#21425a;--ok:#3fd68b;--bad:#ff7070;--warn:#ffc04d;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Trebuchet MS",Verdana,sans-serif;transition:background .4s,color .4s}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:linear-gradient(110deg,var(--pri),var(--pri2));color:#fff;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;line-height:1.15}header small{opacity:.9}
+.logo{width:62px;height:62px;flex:none}
+.spin{transform-origin:31px 31px;animation:sp 3s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.drop{animation:dr 2.4s ease-in-out infinite;transform-origin:31px 10px}@keyframes dr{50%{transform:translateY(3px) scale(.95)}}
+.wv{animation:wv 2s linear infinite}@keyframes wv{to{transform:translateX(-20px)}}
+@media(prefers-reduced-motion:reduce){.spin,.drop,.wv{animation:none}}
+.sp{flex:1}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 13px;background:var(--pri);color:#fff}
+button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}button.w{background:#1fa855}button.x{background:#2e7d32}button.d{background:var(--bad);padding:4px 8px}
+header button{background:rgba(255,255,255,.22)}
+nav{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{background:transparent;color:var(--mut);white-space:nowrap}nav button.on{background:var(--pri);color:#fff}
+main{padding:16px;max-width:1200px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--pri);border-radius:12px;padding:12px 14px}
+.stat b{font-size:30px;display:block}.stat span{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;position:relative}
+.tile h4{margin:0 0 4px;font-size:14px}.tile p{margin:2px 0;color:var(--mut);font-size:12.5px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--mut)}
+.run .dot{background:var(--ok);animation:pl 1.4s infinite}@keyframes pl{50%{box-shadow:0 0 0 6px transparent;opacity:.5}}
+.run{border-color:var(--ok)}.bad{border-color:var(--bad)}
+.tag{font-size:11.5px;border-radius:20px;padding:2px 8px;color:#fff;background:var(--bad)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:640px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}th{background:var(--bg);color:var(--mut);font-weight:600}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(440px,94vw)}
+dialog::backdrop{background:#0007}label{display:block;margin:8px 0 3px;color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.empty{padding:22px;color:var(--mut);text-align:center}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;display:none;z-index:9}
+:root[data-theme=lagoon]{--bg:#e6f7f3;--card:#fff;--ink:#0b3b3a;--mut:#4f7f7c;--pri:#00897b;--pri2:#5c6bc0;--line:#c5e6e0}
+:root[data-theme=lagoon] body{background:radial-gradient(circle at 15% 0,#c9f1ea,transparent 45%),radial-gradient(circle at 90% 20%,#d8dcff,transparent 40%),var(--bg)}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:18px;padding:18px 22px;margin-bottom:16px;color:#fff;background:linear-gradient(120deg,var(--pri),var(--pri2));overflow:hidden}
+.hero h2{margin:0 0 4px;font-size:26px}.hero p{margin:0;opacity:.92;max-width:420px}.hero svg{display:none}
+.fl{stroke-dasharray:8 8;animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-16}}
+.cl{animation:cl 14s linear infinite}@keyframes cl{from{transform:translateX(-30px)}to{transform:translateX(60px)}}
+#as{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100% - 24px)}
+#asb{background:var(--card);color:var(--ink);border:2px solid var(--pri);border-radius:14px 14px 4px 14px;padding:9px 12px;width:min(290px,80vw);box-shadow:0 6px 18px #0003;font-size:13.5px}
+#asp{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(350px,92vw);max-height:55vh;overflow:auto;box-shadow:0 8px 24px #0004}
+#asp h5{margin:0;padding:10px 12px;background:linear-gradient(110deg,var(--pri),var(--pri2));color:#fff;font-size:14px}
+#asp .al{padding:8px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+#asb[hidden],#asp[hidden]{display:none}
+#asa{position:relative;width:88px;height:106px;padding:0;background:none;border-radius:0;animation:fb 3s ease-in-out infinite}@keyframes fb{50%{transform:translateY(-5px)}}
+#asn{position:absolute;top:0;right:4px;background:var(--bad);color:#fff;border-radius:12px;min-width:22px;padding:1px 6px;font-size:12px}
+.arm{transform-origin:78px 84px;animation:wv2 1.6s ease-in-out infinite}@keyframes wv2{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
+.bl{animation:bk 4s infinite}@keyframes bk{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.fl,.cl,#asa,.arm,.bl{animation:none}}
+</style></head><body>
+<header>
+<svg class="logo" viewBox="0 0 62 62" aria-label="Pump house logo"><circle cx="31" cy="31" r="29" fill="#fff" fill-opacity=".2"/><clipPath id="c"><circle cx="31" cy="31" r="27"/></clipPath>
+<path class="drop" d="M31 6C24 17 20 22 20 28a11 11 0 0 0 22 0C42 22 38 17 31 6z" fill="#fff"/>
+<g class="spin"><path d="M31 31l9-5a10 10 0 0 1 0 10zM31 31l-9 5a10 10 0 0 1 0-10z" fill="#0a7ea4" opacity=".8"/></g>
+<g clip-path="url(#c)"><path class="wv" d="M-20 50q5-5 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0v14h-100z" fill="#fff" fill-opacity=".75"/></g></svg>
+<div><h1>Irrigation Pump House Daily Register</h1><small>46 pump houses &middot; <span id="dt"></span></small></div>
+<span class="sp"></span><button id="th">🎨 Theme</button>
+</header>
+<nav id="nav"></nav><main id="main"></main><div id="toast"></div>
+<div id="as"><div id="asb" hidden></div><div id="asp" hidden></div><button id="asa" aria-label="Open assistant Eng. Priya"><span id="asn" hidden></span><svg viewBox="0 0 100 120" width="88" height="106"><defs><radialGradient id="sk" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#f8d6b8"/><stop offset=".7" stop-color="#e9b48a"/><stop offset="1" stop-color="#d39a72"/></radialGradient><linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b170b"/><stop offset=".5" stop-color="#5e3a20"/><stop offset="1" stop-color="#24120a"/></linearGradient><linearGradient id="ht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe96a"/><stop offset="1" stop-color="#e9a800"/></linearGradient><linearGradient id="vs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f2e"/><stop offset="1" stop-color="#df5a08"/></linearGradient></defs><path d="M29 42q-6 34 7 50h28q13-16 7-50z" fill="url(#hr)"/><path d="M12 120v-22q0-18 22-24l16 10 16-10q22 6 22 24v22z" fill="#2f5f8a"/><path d="M42 74l8 12 8-12-4-3h-8z" fill="#f4f7fa"/><path d="M14 120v-20q0-14 16-22l12 8-6 34zM86 120v-20q0-14-16-22l-12 8 6 34z" fill="url(#vs)"/><path d="M20 104h22M80 104h-22M22 110h18M78 110h-18" stroke="#eaffb0" stroke-width="2.4"/><path d="M42 60h16v13q-8 7-16 0z" fill="#d39a72"/><rect x="60" y="88" width="14" height="18" rx="2" fill="#fff" stroke="#9ab" stroke-width=".6"/><circle cx="67" cy="94" r="3" fill="#e9b48a"/><path d="M62 100h10M63 103h8" stroke="#456" stroke-width="1"/><rect x="4" y="86" width="22" height="28" rx="3" fill="#7a4d22"/><rect x="7" y="90" width="16" height="21" fill="#fff"/><path d="M9 96h12M9 101h12M9 106h8" stroke="#0a7ea4" stroke-width="1.4"/><g class="arm"><rect x="74" y="80" width="10" height="30" rx="5" fill="#2f5f8a" transform="rotate(-18 78 84)"/><circle cx="88" cy="58" r="6.5" fill="url(#sk)"/><path d="M82 54q-2-4 1-6" stroke="#d39a72" stroke-width="3" stroke-linecap="round" fill="none"/></g><ellipse cx="33" cy="47" rx="3" ry="5" fill="#dca47c"/><ellipse cx="67" cy="47" rx="3" ry="5" fill="#dca47c"/><ellipse cx="50" cy="45" rx="17" ry="21" fill="url(#sk)"/><path d="M33 40q0-14 17-14t17 14q-3-8-12-9-9 8-22 9z" fill="url(#hr)"/><path d="M27 35q0-21 23-21t23 21z" fill="url(#ht)"/><path d="M21 35h58q2 0 2 3H19q0-3 2-3z" fill="#d89b00"/><path d="M46 14h8v21h-8z" fill="#ffe45a" opacity=".8"/><path d="M33 29q4-9 13-12" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".55" fill="none"/><path d="M37 42q5-3 10-1M53 41q5-2 10 1" stroke="#3a2112" stroke-width="1.8" stroke-linecap="round" fill="none"/><g class="bl" style="transform-origin:50px 47px"><ellipse cx="42" cy="47" rx="3.8" ry="2.4" fill="#fff"/><ellipse cx="58" cy="47" rx="3.8" ry="2.4" fill="#fff"/><circle cx="42" cy="47" r="2.1" fill="#5a3418"/><circle cx="58" cy="47" r="2.1" fill="#5a3418"/><circle cx="42" cy="47" r="1" fill="#111"/><circle cx="58" cy="47" r="1" fill="#111"/><circle cx="42.7" cy="46.3" r=".6" fill="#fff"/><circle cx="58.7" cy="46.3" r=".6" fill="#fff"/><path d="M38 45.5q4-3 8 0M54 45.5q4-3 8 0" stroke="#2a170c" stroke-width="1.3" fill="none" stroke-linecap="round"/></g><path d="M50 48q-2 7-3.5 8.5q3.5 2 7 0" stroke="#c28a62" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M43.5 59q6.5 5 13 0q-6.500-2.500-13 0z" fill="#c4574f"/><path d="M44 59q6 2 12 0" stroke="#9c3a34" stroke-width=".7" fill="none"/><circle cx="38" cy="54" r="3.5" fill="#f19a8d" opacity=".35"/><circle cx="62" cy="54" r="3.5" fill="#f19a8d" opacity=".35"/></svg></button></div>
+<dialog id="dlg"><form method="dialog" onsubmit="return false"><h3 id="dh" style="margin:0"></h3><div id="df"></div>
+<div style="display:flex;gap:8px;margin-top:14px"><button id="ds">Save</button><button class="g" id="dc">Cancel</button></div></form></dialog>
+<script>
+const N=46,$=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10),nowT=()=>new Date().toTimeString().slice(0,5);
+let S={names:Array.from({length:N},(_,i)=>"Pump House "+(i+1)),eq:[],pt:[],amc:[],lf:[],cp:[]};
+try{const r=localStorage.getItem("phreg");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("phreg",JSON.stringify(S))}catch(e){}};
+const H={k:"ph",l:"Pump house",t:"sel"};
+const TABS={
+eq:{title:"Equipment",btn:"+ New equipment",f:[H,{k:"type",l:"Equipment type",t:"list",o:["Motor","Pump","Vacuum motor","HT Panel","LT Panel","Transformer","Starter","Valve"]},{k:"rating",l:"Rating (HP / kW / kV)"},{k:"qty",l:"Number",t:"number",d:1},{k:"note",l:"Remarks"}]},
+pt:{title:"Pumping Time",btn:"+ Add pumping entry",f:[H,{k:"sd",l:"Pumping started date",t:"date",d:today},{k:"st",l:"Started time",t:"time",d:nowT},{k:"ed",l:"Pumping stopped date",t:"date"},{k:"et",l:"Stopped time",t:"time"},{k:"hrs",l:"Pumping time (hours, enter manually)",t:"number"}]},
+amc:{title:"AMC Contractors",btn:"+ Add contract",f:[H,{k:"con",l:"Contractor name"},{k:"mob",l:"Mobile (with country code, e.g. 919876543210)",t:"tel"},{k:"ag",l:"Agreement date",t:"date"},{k:"ho",l:"Site handover date",t:"date"},{k:"cc",l:"Contract completion date",t:"date"}]},
+lf:{title:"Motor Lifting / Lowering",btn:"+ Add motor entry",f:[H,{k:"date",l:"Date",t:"date",d:today},{k:"motor",l:"Motor number"},{k:"act",l:"Action",t:"sel2",o:["Lifting","Lowering"]},{k:"note",l:"Remarks"}]},
+cp:{title:"Complaints",btn:"+ New complaint",f:[{k:"date",l:"Date",t:"date",d:today},H,{k:"txt",l:"Complaint"},{k:"st",l:"Status",t:"sel2",o:["Open","In progress","Resolved"]}]}};
+const ORDER=["home","eq","pt","amc","lf","cp"];let cur="home";
+const nm=i=>S.names[i]??"";
+function msg(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(msg.t);msg.t=setTimeout(()=>e.style.display="none",2200)}
+function nav(){$("#nav").innerHTML=ORDER.map(k=>`<button data-k="${k}" class="${k==cur?"on":""}">${k=="home"?"🏠 Dashboard":TABS[k].title}</button>`).join("");
+$("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{cur=b.dataset.k;render()})}
+function lastPT(i){const l=S.pt.filter(r=>r.ph==i&&r.sd).sort((a,b)=>(b.sd+(b.st||"")).localeCompare(a.sd+(a.st||"")))[0];return l}
+function home(){
+const run=S.names.map((_,i)=>{const l=lastPT(i);return l&&!l.ed&&!l.et});const nr=run.filter(Boolean).length;
+const open=S.cp.filter(c=>c.st!="Resolved").length;
+let h=`<section class="hero"><div><h2>Good ${new Date().getHours()<12?"morning":new Date().getHours()<17?"afternoon":"evening"}, Engineer</h2><p>${nr} of ${N} pump houses are pumping right now. ${open} complaint(s) need attention.</p></div><svg viewBox="0 0 430 130" aria-hidden="true"><circle cx="385" cy="26" r="14" fill="#ffe27a"/><g class="cl"><ellipse cx="90" cy="26" rx="26" ry="9" fill="#fff" opacity=".8"/><ellipse cx="250" cy="40" rx="20" ry="7" fill="#fff" opacity=".7"/></g><rect x="40" y="52" width="90" height="56" fill="#fff"/><path d="M32 54l53-30 53 30z" fill="#ffb347"/><rect x="76" y="78" width="18" height="30" fill="#0a7ea4"/><rect x="50" y="64" width="16" height="14" fill="#9bd8ea"/><rect x="104" y="64" width="16" height="14" fill="#9bd8ea"/><path d="M130 96H250V80" stroke="#cfeef7" stroke-width="10" fill="none"/><path class="fl" d="M130 96H250V80" stroke="#1d8fbd" stroke-width="4" fill="none"/><path class="fl" d="M250 80q0 24 40 30" stroke="#1d8fbd" stroke-width="4" fill="none"/><g transform="translate(250 80)"><g class="spin" style="transform-origin:0 0"><circle r="13" fill="#fff"/><path d="M0 0l10-4M0 0l-10 4M0 0l-4-10M0 0l4 10" stroke="#0a7ea4" stroke-width="4" stroke-linecap="round"/></g></g><rect x="280" y="104" width="150" height="26" fill="#2aa6d4"/><path class="wv" d="M270 106q8-7 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0v6H270z" fill="#8fdcf2"/><path d="M0 108h40v22H0z M130 108h150v22H130z" fill="#3b7d4e" opacity=".85"/></svg></section>
+<div class="stats"><div class="stat"><b>${N}</b><span>Pump houses</span></div><div class="stat" style="border-left-color:var(--ok)"><b>${nr}</b><span>Running now</span></div><div class="stat" style="border-left-color:var(--mut)"><b>${N-nr}</b><span>Not running</span></div><div class="stat" style="border-left-color:var(--bad)"><b>${open}</b><span>Open complaints</span></div><div class="stat" style="border-left-color:var(--ok)"><b>${S.cp.length-open}</b><span>Resolved</span></div></div>
+<div class="bar"><button class="g" id="rn">✏️ Edit pump house names</button><button class="w" id="wa">WhatsApp summary</button></div><div class="grid">`;
+S.names.forEach((n,i)=>{const o=S.cp.filter(c=>c.ph==i&&c.st!="Resolved").length,t=S.cp.filter(c=>c.ph==i).length,e=S.eq.filter(r=>r.ph==i).length;
+h+=`<div class="tile ${run[i]?"run":""} ${o?"bad":""}"><h4><span class="dot"></span>${esc(n)}</h4><p>${run[i]?"Running":"Not running"}</p><p>Equipment items: ${e}</p><p>${o?`<span class="tag">${o} open</span> `:""}Complaints: ${t}</p></div>`});
+$("#main").innerHTML=h+"</div>";
+$("#rn").onclick=()=>{dlg("Edit pump house names (one per line)",`<textarea id="nt" rows="14">${esc(S.names.join("\n"))}</textarea>`,()=>{const l=$("#nt").value.split("\n").map(s=>s.trim());S.names=S.names.map((x,i)=>l[i]||x);save();render()})};
+$("#wa").onclick=()=>wa(`Pump House Summary ${today()}\nRunning: ${nr}/${N}\nOpen complaints: ${open}\n`+S.names.map((n,i)=>`${n}: ${run[i]?"Running":"Stopped"}`).join("\n"))}
+function rows(k){const T=TABS[k];return S[k].map(r=>{const o={};T.f.forEach(f=>o[f.l]=f.k=="ph"?nm(r.ph):(r[f.k]??""));return o})}
+function tab(k){const T=TABS[k],d=S[k];
+let h=`<div class="bar"><button id="add">${T.btn}</button><button class="w" id="wa">WhatsApp share</button><button class="x" id="xl">Export to Excel</button></div><div class="wrap"><table><tr><th>#</th>${T.f.map(f=>`<th>${esc(f.l.replace(/ \(.*/,""))}</th>`).join("")}<th></th></tr>`;
+d.forEach((r,j)=>{h+=`<tr><td>${j+1}</td>`+T.f.map(f=>{let v=f.k=="ph"?nm(r.ph):r[f.k];if(k=="cp"&&f.k=="st")return`<td><select data-j="${j}" class="stsel">${f.o.map(o=>`<option ${o==v?"selected":""}>${o}</option>`).join("")}</select></td>`;return`<td>${esc(v)}</td>`}).join("")+`<td style="white-space:nowrap">${k=="cp"?`<button class="w" data-s="${j}">📲 Contractor</button> `:""}<button class="d" data-x="${j}">✕</button></td></tr>`});
+if(!d.length)h+=`<tr><td colspan="${T.f.length+2}" class="empty">No entries yet. Use the button above to add the first one.</td></tr>`;
+$("#main").innerHTML=h+"</table></div>";
+$("#add").onclick=()=>form(k);
+$("#wa").onclick=()=>wa(T.title+" - "+today()+"\n\n"+rows(k).map((o,j)=>(j+1)+". "+Object.entries(o).filter(e=>e[1]!=="").map(e=>e[0]+": "+e[1]).join(", ")).join("\n"));
+$("#xl").onclick=()=>xl(k);
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{S[k].splice(+b.dataset.x,1);save();render()});
+document.querySelectorAll(".stsel").forEach(s=>s.onchange=()=>{S.cp[+s.dataset.j].st=s.value;save();msg("Status updated")});
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const c=S.cp[+b.dataset.s],a=S.amc.filter(x=>x.ph==c.ph&&x.mob).pop();
+if(!a)return msg("Add contractor mobile in AMC tab for this pump house");
+const t=`Complaint - ${nm(c.ph)}\nDate: ${c.date}\n${c.txt}\nStatus: ${c.st}\nPlease attend at the earliest.`;
+open("https://wa.me/"+a.mob.replace(/\D/g,"")+"?text="+encodeURIComponent(t),"_blank")})}
+function wa(t){open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
+async function xl(k){try{const ws=XLSX.utils.json_to_sheet(rows(k)),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,TABS[k].title.slice(0,30));
+const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});const dl=await claude.use("downloads");
+if(!dl)return msg("Download is not available here");await dl.save({filename:TABS[k].title.replace(/\W+/g,"_")+"_"+today()+".xlsx",data:new Blob([buf])});msg("Excel saved")}catch(e){if(!e||e.code!="declined")msg("Export failed")}}
+function dlg(t,body,ok){$("#dh").textContent=t;$("#df").innerHTML=body;$("#ds").onclick=()=>{ok();$("#dlg").close()};$("#dc").onclick=()=>$("#dlg").close();$("#dlg").showModal()}
+function form(k){const T=TABS[k];
+const b=T.f.map(f=>{const id="f_"+f.k,d=typeof f.d=="function"?f.d():f.d??"";
+let i=f.t=="sel"?`<select id="${id}">${S.names.map((n,x)=>`<option value="${x}">${esc(n)}</option>`).join("")}</select>`:f.t=="sel2"?`<select id="${id}">${f.o.map(o=>`<option>${o}</option>`).join("")}</select>`:f.t=="list"?`<input id="${id}" list="${id}l"><datalist id="${id}l">${f.o.map(o=>`<option>${o}</option>`).join("")}</datalist>`:`<input id="${id}" type="${f.t||"text"}" value="${esc(d)}" ${f.t=="number"?'step="any" min="0"':""}>`;
+return`<label for="${id}">${esc(f.l)}</label>${i}`}).join("");
+dlg(T.btn.replace("+ ",""),b,()=>{const r={};T.f.forEach(f=>{const v=$("#f_"+f.k).value;r[f.k]=f.k=="ph"?+v:v});S[k].push(r);save();render();msg("Saved")})}
+function alerts(){const A=[],td=new Date(today()),D=s=>Math.round((new Date(s)-td)/864e5);
+S.amc.forEach(a=>{if(!a.cc)return;const d=D(a.cc),n=nm(a.ph);if(d<0)A.push([3,`AMC at ${n} (${a.con||"contractor"}) ended ${-d} day(s) ago. Please renew or close it.`]);else if(d<=90)A.push([d<=30?3:2,`AMC at ${n} completes in ${d} day(s), on ${a.cc}.`])});
+S.cp.filter(c=>c.st!="Resolved").forEach(c=>{const d=-D(c.date);A.push([d>=3?3:2,`Pending complaint at ${nm(c.ph)}: ${c.txt} (${c.st}, ${d} day(s) old).`])});
+const m={};S.lf.forEach(r=>{m[r.ph+"|"+r.motor]=r});Object.values(m).forEach(r=>{if(r.act=="Lifting")A.push([2,`Motor ${r.motor||""} at ${nm(r.ph)} was lifted on ${r.date} and is not lowered yet.`])});
+const c1=(f,t)=>{const k=S.names.filter((_,i)=>f(i)).length;if(k)A.push([1,k+" pump house(s) "+t])};
+c1(i=>!S.amc.some(a=>a.ph==i),"have no AMC contractor details yet.");c1(i=>!S.eq.some(e=>e.ph==i),"have no equipment details yet.");c1(i=>!S.pt.some(p=>p.ph==i&&p.sd==today()),"have no pumping entry for today.");
+return A.sort((a,b)=>b[0]-a[0])}
+let shown=false;
+function assist(){const A=alerts(),ic=["","🔵","🟠","🔴"],n=$("#asn");n.hidden=!A.length;n.textContent=A.length;
+$("#asp").innerHTML=`<h5>Eng. Priya, your site assistant</h5>`+(A.length?A.map(a=>`<div class="al">${ic[a[0]]} ${esc(a[1])}</div>`).join(""):`<div class="al">✅ All clear. No pending works or deadlines right now.</div>`);
+if(!shown){shown=true;const b=$("#asb");b.textContent="Hello! I'm Priya. "+(A.length?`You have ${A.length} alert(s). Top one: ${A[0][1]}`:"All works are up to date.");b.hidden=false;setTimeout(()=>b.hidden=true,10000)}}
+$("#asa").onclick=()=>{$("#asb").hidden=true;$("#asp").hidden=!$("#asp").hidden};
+function render(){nav();cur=="home"?home():tab(cur);assist();scrollTo(0,0)}
+const themes=["","night","paddy","sunset","lagoon"];let ti=0;
+$("#th").onclick=()=>{ti=(ti+1)%themes.length;const r=document.documentElement;themes[ti]?r.dataset.theme=themes[ti]:r.dataset.theme="aqua";msg("Theme: "+(themes[ti]||"Aqua"))};
+$("#dt").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+render();
+</script></body></html>
